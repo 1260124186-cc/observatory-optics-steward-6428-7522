@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "name": "observatory-optics-steward",
+  "summary": "为天文台光学设备维护协调员提供的 Go HTTP 服务，统一管理设备状态、维护窗口、巡检与运行事件。",
+  "project_type": "天文台光学设备维护后端服务",
+  "delivery_intro": "基于 Go 的天文台光学设备维护后端服务，支持设备登记、维护窗口、巡检记录、运行事件处置和可用状态摘要。",
+  "user_roles": ["维护协调员", "巡检技术员", "运行值守员"],
+  "entities": [
+    {"name":"Instrument","description":"带有观测区、设备类别、状态、校准日期和巡检信息的光学设备"},
+    {"name":"MaintenancePlan","description":"绑定设备、技术人员与时间窗口的维护计划"},
+    {"name":"Inspection","description":"技术人员提交的光学部件巡检结论"},
+    {"name":"Incident","description":"影响设备可用状态的运行事件"}
+  ],
+  "workflows": [
+    {"id":"register-instrument","name":"登记光学设备","actor":"维护协调员","entry":"POST /v1/instruments","steps":["校验设备标识、名称、观测区和类别","创建可查询的设备并初始化运行状态"],"success":"设备在指定观测区列表中可见","failure":"重复标识或缺少观测区返回错误","verification":"GET /v1/instruments?zone=gallery-a 响应中包含演示设备"},
+    {"id":"plan-maintenance","name":"建立维护窗口","actor":"维护协调员","entry":"POST /v1/plans","steps":["查询设备是否允许维护","校验窗口并排除同设备重叠计划"],"success":"维护计划处于 planned 状态","failure":"窗口重叠、无技术人员或退役设备时返回错误","verification":"GET /v1/plans?state=planned 响应中包含计划"},
+    {"id":"execute-maintenance","name":"执行维护计划","actor":"巡检技术员","entry":"POST /v1/plans/{id}/start","steps":["将计划转为 active 并限制设备","完成计划并结合未解决事件恢复或限制设备"],"success":"计划完成且设备状态符合事件状态","failure":"非法状态跳转或未知计划时返回错误","verification":"GET /v1/plans?state=completed 响应中包含已完成计划"},
+    {"id":"record-inspection","name":"记录巡检","actor":"巡检技术员","entry":"POST /v1/inspections","steps":["校验巡检结论和严重度","保存巡检并在重大问题时生成事件"],"success":"巡检刷新设备检查时间并保留结果","failure":"未知设备、空结论或非法严重度时返回错误","verification":"GET /v1/incidents?status=open 响应中包含演示事件"},
+    {"id":"resolve-incident","name":"处置运行事件","actor":"运行值守员","entry":"POST /v1/incidents/{id}/ack","steps":["先确认开放事件","解决已确认事件并依据剩余事件调整设备状态"],"success":"事件变为 resolved，设备可按规则恢复","failure":"未确认即解决或操作人为空时返回错误","verification":"GET /v1/summary 显示事件和设备汇总"}
+  ],
+  "module_plan": [
+    {"package":"internal/api","workflow_ids":["register-instrument","plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]},
+    {"package":"internal/app","workflow_ids":["register-instrument","plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]},
+    {"package":"internal/domain","workflow_ids":["register-instrument","plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]},
+    {"package":"internal/store","workflow_ids":["register-instrument","plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]},
+    {"package":"internal/service","workflow_ids":["register-instrument","plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]},
+    {"package":"internal/policy","workflow_ids":["plan-maintenance","execute-maintenance","record-inspection","resolve-incident"]}
+  ],
+  "interfaces": [
+    {"name":"GET/POST instrument API","workflow_ids":["register-instrument"]},
+    {"name":"GET/POST maintenance plan API","workflow_ids":["plan-maintenance","execute-maintenance"]},
+    {"name":"GET/POST inspection API","workflow_ids":["record-inspection"]},
+    {"name":"GET/POST incident API","workflow_ids":["resolve-incident"]},
+    {"name":"GET summary API","workflow_ids":["resolve-incident"]}
+  ]
+}

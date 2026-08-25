@@ -1,0 +1,16 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/observatory-server --addr 127.0.0.1:18070",
+    "startup_timeout_seconds": 20,
+    "health": {"url":"http://127.0.0.1:18070/healthz","status":200,"contains":"ok"},
+    "api": {"url":"http://127.0.0.1:18070/v1/summary","status":200,"contains":"instruments"}
+  },
+  "workflow_checks": [
+    {"workflow_id":"register-instrument","url":"http://127.0.0.1:18070/v1/instruments?zone=gallery-a","status":200,"contains":"mirror-01"},
+    {"workflow_id":"plan-maintenance","url":"http://127.0.0.1:18070/v1/plans?state=planned","status":200,"contains":"plan-01"},
+    {"workflow_id":"execute-maintenance","url":"http://127.0.0.1:18070/v1/plans?state=completed","status":200,"contains":"plan-02"},
+    {"workflow_id":"record-inspection","url":"http://127.0.0.1:18070/v1/incidents?status=open","status":200,"contains":"incident-01"},
+    {"workflow_id":"resolve-incident","url":"http://127.0.0.1:18070/v1/summary","status":200,"contains":"open_incidents"}
+  ]
+}
