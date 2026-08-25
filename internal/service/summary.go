@@ -32,7 +32,7 @@ func (s *SummaryService) Build() domain.Summary {
 		}
 	}
 	for _, p := range s.store.Plans("") {
-		if p.State == domain.PlanPlanned || p.State == domain.PlanCancelled {
+		if p.State == domain.PlanPlanned {
 			out.Planned++
 		}
 		if p.State == domain.PlanActive {
