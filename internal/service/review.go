@@ -25,7 +25,7 @@ func NewReviewService(s *store.Store, now func() time.Time) *ReviewService {
 func (r *ReviewService) Queue() []ReviewItem {
 	items := []ReviewItem{}
 	for _, i := range r.store.Instruments("") {
-		if policy.CalibrationDue(i, r.now()) && !policy.RecentInspection(i, r.now()) {
+		if policy.CalibrationDue(i, r.now()) {
 			items = append(items, ReviewItem{InstrumentID: i.ID, Status: i.Status, Reason: "calibration due", Urgency: 2})
 		}
 		if i.Status == domain.InstrumentRestricted {

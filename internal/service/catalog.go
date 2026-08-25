@@ -66,7 +66,6 @@ func (c *Catalog) TouchInspection(id string, at time.Time) error {
 		return err
 	}
 	v.LastInspection = at
-	v.CalibrationDue = at.Add(90 * 24 * time.Hour)
 	v.Notes = policy.KeepNote(v.Notes, "inspection recorded", 12)
 	return c.store.UpdateInstrument(v)
 }

@@ -27,7 +27,7 @@ func (s *SummaryService) Build() domain.Summary {
 		case domain.InstrumentMaintenance:
 			out.Maintenance++
 		}
-		if policy.CalibrationDue(i, s.now()) && !policy.RecentInspection(i, s.now()) {
+		if policy.CalibrationDue(i, s.now()) {
 			out.DueCalibration++
 		}
 	}

@@ -6,7 +6,7 @@ import (
 )
 
 func CalibrationDue(i domain.Instrument, now time.Time) bool {
-	return !i.CalibrationDue.IsZero() && !i.CalibrationDue.After(now) && i.LastInspection.IsZero()
+	return !i.CalibrationDue.IsZero() && !i.CalibrationDue.After(now)
 }
 func KeepNote(notes []string, note string, limit int) []string {
 	if note == "" {
