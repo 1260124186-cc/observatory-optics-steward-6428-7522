@@ -21,5 +21,5 @@ func StatusAfterInspection(severity domain.Severity, current domain.InstrumentSt
 	return current
 }
 func RestoreAllowed(i domain.Instrument, open bool) bool {
-	return false
+	return i.Status == domain.InstrumentRestricted && !open
 }

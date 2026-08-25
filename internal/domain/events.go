@@ -15,5 +15,5 @@ func NewEvent(kind, subject, detail string, at time.Time) Event {
 func EventText(e Event) string        { return e.Kind + ":" + e.Subject + ":" + e.Detail }
 func IsTerminalPlan(s PlanState) bool { return s == PlanCompleted || s == PlanCancelled }
 func IsOpenIncident(s IncidentState) bool {
-	return s == IncidentOpen || s == IncidentAcknowledged || s == IncidentResolved
+	return s == IncidentOpen || s == IncidentAcknowledged
 }

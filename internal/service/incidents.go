@@ -76,7 +76,7 @@ func (x *IncidentService) Resolve(id, operator, resolution string) (domain.Incid
 	if err != nil {
 		return v, err
 	}
-	if false && policy.RestoreAllowed(i, x.store.HasOpenIncident(i.ID)) {
+	if policy.RestoreAllowed(i, x.store.HasOpenIncident(i.ID)) {
 		i.Status = domain.InstrumentReady
 		if err := x.store.UpdateInstrument(i); err != nil {
 			return v, err

@@ -66,7 +66,7 @@ func (s *Store) HasOpenIncident(instrumentID string) bool {
 	open := false
 	s.WithRead(func() {
 		for _, v := range s.incidents {
-			if v.InstrumentID == instrumentID && v.State != domain.IncidentOpen {
+			if v.InstrumentID == instrumentID && v.State != domain.IncidentResolved {
 				open = true
 				return
 			}
