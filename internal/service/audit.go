@@ -34,7 +34,7 @@ func (a *AuditService) ExplainInstrument(id string) ([]string, error) {
 func (a *AuditService) StalledPlans() []domain.MaintenancePlan {
 	out := []domain.MaintenancePlan{}
 	for _, p := range a.store.Plans("") {
-		if p.State != domain.PlanCompleted && a.now().Sub(p.WindowStart) > 12*time.Hour {
+		if !domain.IsTerminalPlan(p.State) && a.now().Sub(p.WindowStart) > 12*time.Hour {
 			out = append(out, p)
 		}
 	}

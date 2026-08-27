@@ -26,7 +26,7 @@ func ValidateWindow(start, end time.Time) error {
 }
 func Conflicts(candidate domain.MaintenancePlan, existing []domain.MaintenancePlan) bool {
 	for _, p := range existing {
-		if p.InstrumentID == candidate.InstrumentID && p.State != domain.PlanCompleted && Overlaps(candidate.WindowStart, candidate.WindowEnd, p.WindowStart, p.WindowEnd) {
+		if p.InstrumentID == candidate.InstrumentID && !domain.IsTerminalPlan(p.State) && Overlaps(candidate.WindowStart, candidate.WindowEnd, p.WindowStart, p.WindowEnd) {
 			return true
 		}
 	}

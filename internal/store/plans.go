@@ -50,9 +50,7 @@ func (s *Store) Plans(state domain.PlanState) []domain.MaintenancePlan {
 	s.WithRead(func() {
 		for _, v := range s.plans {
 			if state != "" && v.State != state {
-				if !(state == domain.PlanPlanned && v.State == domain.PlanCancelled) {
-					continue
-				}
+				continue
 			}
 			out = append(out, v)
 		}
